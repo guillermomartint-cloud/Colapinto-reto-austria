@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏎️ Reto Colapinto — Organizador</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --negro: #0a0a0a;
+    --gris-medio: #1e1e1e;
+    --gris-claro: #2a2a2a;
+    --rojo: #e8002d;
+    --crema: #f5f0e8;
+    --gris-texto: #888;
+    --dorado: #d4af37;
+    --dorado-claro: #f0d060;
+    --verde: #6ecf96;
+  }
+  body { background: var(--negro); color: var(--crema); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+  .hero {
+    background: linear-gradient(160deg, #0a0a0a 0%, #1a0005 60%, #0a0a0a 100%);
+    padding: 36px 24px 28px; text-align: center; border-bottom: 3px solid var(--rojo);
+    position: relative; overflow: hidden;
+  }
+  .hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--rojo); margin-bottom: 8px; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(44px, 13vw, 88px); line-height: 0.9; color: var(--crema); }
+  .hero-title span { color: var(--rojo); }
+  .hero-badge { display: inline-block; background: rgba(232,0,45,0.15); border: 1px solid rgba(232,0,45,0.3); color: var(--rojo); font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; border-radius: 2px; margin-top: 12px; }
+
+  .container { max-width: 640px; margin: 0 auto; padding: 0 16px 60px; }
+
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 3px; color: var(--rojo); margin: 32px 0 12px; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--rojo), transparent); }
+
+  .card { background: var(--gris-medio); border-radius: 6px; border: 1px solid rgba(255,255,255,0.07); margin-bottom: 10px; }
+  .card-body { padding: 16px; }
+
+  .field-group { margin-bottom: 14px; }
+  .field-group:last-child { margin-bottom: 0; }
+  .field-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gris-texto); margin-bottom: 8px; display: block; }
+
+  input[type="number"] {
+    width: 100%; background: var(--gris-claro); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; padding: 12px 14px; color: var(--crema); font-size: 22px;
+    font-family: 'Bebas Neue', sans-serif; outline: none; transition: border-color 0.2s;
+    -moz-appearance: textfield; letter-spacing: 2px;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus { border-color: var(--rojo); }
+
+  .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle-btn {
+    padding: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);
+    background: var(--gris-claro); color: var(--gris-texto); font-size: 13px;
+    font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center;
+    font-family: 'Inter', sans-serif;
+  }
+  .toggle-btn:hover { border-color: rgba(232,0,45,0.4); color: var(--crema); }
+  .toggle-btn.active { background: rgba(232,0,45,0.15); border-color: var(--rojo); color: var(--crema); }
+
+  .action-btn {
+    width: 100%; padding: 16px; border: none; border-radius: 6px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 8px;
+  }
+  .btn-calcular { background: var(--rojo); color: white; }
+  .btn-calcular:hover { background: #c0001f; }
+  .btn-cerrar { background: rgba(232,0,45,0.1); color: var(--rojo); border: 1px solid rgba(232,0,45,0.3); }
+  .btn-cerrar:hover { background: rgba(232,0,45,0.2); }
+  .btn-abrir { background: rgba(110,207,150,0.1); color: var(--verde); border: 1px solid rgba(110,207,150,0.3); }
+  .btn-abrir:hover { background: rgba(110,207,150,0.2); }
+  .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RANKING */
+  .ranking-list { display: flex; flex-direction: column; gap: 4px; }
+  .rank-row {
+    display: grid; grid-template-columns: 40px 1fr auto;
+    align-items: center; background: var(--gris-medio);
+    border-radius: 4px; padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.06); position: relative; overflow: hidden;
+  }
+  .rank-row.top1 { border-color: var(--dorado); }
+  .rank-row.top3 { border-color: rgba(212,175,55,0.3); }
+  .rank-bar { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(to right, rgba(212,175,55,0.1), transparent); pointer-events: none; }
+  .rank-num { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gris-texto); }
+  .rank-row.top1 .rank-num { color: var(--dorado); font-size: 26px; }
+  .rank-row.top3 .rank-num { color: var(--dorado-claro); }
+  .rank-name { font-weight: 700; font-size: 15px; color: var(--crema); }
+  .rank-detail { font-size: 11px; color: var(--gris-texto); margin-top: 2px; }
+  .rank-pts-wrap { text-align: right; }
+  .rank-pts { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--crema); }
+  .rank-row.top1 .rank-pts { color: var(--dorado); font-size: 28px; }
+  .rank-pts-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; color: var(--gris-texto); text-transform: uppercase; }
+
+  .bonus-tag { font-size: 10px; font-weight: 700; background: rgba(212,175,55,0.15); color: var(--dorado); padding: 2px 6px; border-radius: 2px; margin-left: 6px; }
+
+  .pronosticos-list { display: flex; flex-direction: column; gap: 4px; }
+  .pron-row {
+    background: var(--gris-medio); border-radius: 4px; padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: grid; grid-template-columns: 1fr auto auto;
+    align-items: center; gap: 8px;
+  }
+  .pron-nombre { font-weight: 700; font-size: 14px; }
+  .pron-pos { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gris-texto); text-align: center; }
+  .pron-pos.exacto { color: var(--verde); }
+  .pron-pos.cerca { color: var(--dorado); }
+  .pron-yn { display: flex; gap: 4px; }
+  .yn-chip { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 2px; }
+  .yn-ok { background: rgba(110,207,150,0.15); color: var(--verde); }
+  .yn-no { background: rgba(232,0,45,0.15); color: var(--rojo); }
+
+  .estado-box {
+    border-radius: 6px; padding: 12px 16px; margin-bottom: 8px;
+    font-size: 13px; font-weight: 600; text-align: center;
+  }
+  .estado-abierto { background: rgba(110,207,150,0.1); border: 1px solid rgba(110,207,150,0.3); color: var(--verde); }
+  .estado-cerrado { background: rgba(232,0,45,0.1); border: 1px solid rgba(232,0,45,0.3); color: var(--rojo); }
+  .estado-calculado { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3); color: var(--dorado); }
+
+  .loading { text-align: center; padding: 40px; color: var(--gris-texto); }
+  .empty { text-align: center; padding: 32px; color: var(--gris-texto); font-size: 13px; }
+  .footer { text-align: center; padding: 24px 0 0; font-size: 11px; color: var(--gris-texto); letter-spacing: 1px; }
+
+  .resultados-resumen {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+  }
+  .res-box { background: var(--gris-claro); border-radius: 4px; padding: 12px; text-align: center; }
+  .res-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gris-texto); margin-bottom: 4px; }
+  .res-valor { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--crema); line-height: 1; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">Mundialeta Familiar · Organizador</div>
+  <div class="hero-title">Reto <span>Cola</span>pinto</div>
+  <div class="hero-badge">🔒 Panel privado</div>
+</div>
+
+<div class="container">
+  <div id="loading" class="loading">Cargando...</div>
+  <div id="main" style="display:none">
+
+    <!-- ESTADO -->
+    <div class="section-title">📡 Estado del reto</div>
+    <div id="estado-box" class="estado-box estado-abierto">✅ Pronósticos ABIERTOS</div>
+    <button class="action-btn btn-cerrar" id="btn-cerrar" onclick="toggleCerrado()">🔒 CERRAR PRONÓSTICOS</button>
+
+    <!-- PRONÓSTICOS RECIBIDOS -->
+    <div class="section-title">📋 Pronósticos recibidos <span id="count-badge" style="font-size:16px; color:var(--gris-texto)"></span></div>
+    <div id="pronosticos-list" class="pronosticos-list">
+      <div class="empty">Nadie cargó pronósticos todavía.</div>
+    </div>
+
+    <!-- CARGAR RESULTADO REAL -->
+    <div class="section-title">🏁 Resultado real</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="resultados-resumen" id="resultado-actual" style="display:none"></div>
+
+        <div class="field-group">
+          <label class="field-label">Posición real en Clasificación</label>
+          <input type="number" id="real-clasif" placeholder="P?" min="1" max="20">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Posición real en Carrera</label>
+          <input type="number" id="real-carrera" placeholder="P?" min="1" max="20">
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Llegó al Q3?</label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggleReal('real-q3', true, this)">✅ Sí</button>
+            <button class="toggle-btn" onclick="toggleReal('real-q3', false, this)">❌ No</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Le ganó al compañero en clasificación?</label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggleReal('real-gana-clasif', true, this)">✅ Sí</button>
+            <button class="toggle-btn" onclick="toggleReal('real-gana-clasif', false, this)">❌ No</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Terminó la carrera?</label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggleReal('real-termina', true, this)">✅ Sí</button>
+            <button class="toggle-btn" onclick="toggleReal('real-termina', false, this)">❌ No</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Le ganó al compañero en carrera?</label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggleReal('real-gana-carrera', true, this)">✅ Sí</button>
+            <button class="toggle-btn" onclick="toggleReal('real-gana-carrera', false, this)">❌ No</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Sumó puntos para el campeonato? (top 10)</label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggleReal('real-suma-pts', true, this)">✅ Sí</button>
+            <button class="toggle-btn" onclick="toggleReal('real-suma-pts', false, this)">❌ No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="action-btn btn-calcular" onclick="calcularYGuardar()">⚡ CALCULAR RANKING</button>
+
+    <!-- RANKING -->
+    <div id="ranking-section" style="display:none">
+      <div class="section-title">🏆 Ranking final</div>
+      <div id="ranking-list" class="ranking-list"></div>
+    </div>
+
+  </div>
+  <div class="footer">Mundialeta Familiar 2026 · Reto Colapinto · Organizador</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBmh33yZbqoU_0oFO0dZ2ix55iOR3Zr-SQ",
+    authDomain: "reto-colapinto.firebaseapp.com",
+    projectId: "reto-colapinto",
+    storageBucket: "reto-colapinto.firebasestorage.app",
+    messagingSenderId: "990031033376",
+    appId: "1:990031033376:web:3d7bb6ecc9660cfcbd3845"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.realesSeleccion = {
+    'real-q3': null, 'real-gana-clasif': null,
+    'real-termina': null, 'real-gana-carrera': null, 'real-suma-pts': null
+  };
+
+  window.toggleReal = function(campo, valor, btn) {
+    window.realesSeleccion[campo] = valor;
+    const grupo = btn.parentElement;
+    grupo.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  let estaCerrado = false;
+  let pronosticos = [];
+
+  function calcularPuntos(pron, real) {
+    let pts = 0;
+    const detalle = [];
+
+    // Posición clasificación
+    const diffClasif = Math.abs(pron.pos_clasif - real.pos_clasif);
+    let ptsClasif = 0;
+    if (diffClasif === 0) ptsClasif = 6;
+    else if (diffClasif === 1) ptsClasif = 3;
+    else if (diffClasif === 2) ptsClasif = 2;
+    else if (diffClasif === 3) ptsClasif = 1;
+    pts += ptsClasif;
+    detalle.push({ label: `Clasif P${pron.pos_clasif}`, pts: ptsClasif, exacto: diffClasif === 0 });
+
+    // Posición carrera
+    const diffCarrera = Math.abs(pron.pos_carrera - real.pos_carrera);
+    let ptsCarrera = 0;
+    if (diffCarrera === 0) ptsCarrera = 6;
+    else if (diffCarrera === 1) ptsCarrera = 3;
+    else if (diffCarrera === 2) ptsCarrera = 2;
+    else if (diffCarrera === 3) ptsCarrera = 1;
+    pts += ptsCarrera;
+    detalle.push({ label: `Carrera P${pron.pos_carrera}`, pts: ptsCarrera, exacto: diffCarrera === 0 });
+
+    // Q3
+    if (pron.q3 === real.q3) { pts += 2; detalle.push({ label: 'Q3', pts: 2 }); }
+    // Gana clasif
+    if (pron.gana_clasif === real.gana_clasif) { pts += 2; detalle.push({ label: 'Compañero clasif', pts: 2 }); }
+    // Termina
+    if (pron.termina === real.termina) { pts += 2; detalle.push({ label: 'Termina', pts: 2 }); }
+    // Gana carrera
+    if (pron.gana_carrera === real.gana_carrera) { pts += 2; detalle.push({ label: 'Compañero carrera', pts: 2 }); }
+    // Suma puntos
+    if (pron.suma_pts === real.suma_pts) { pts += 2; detalle.push({ label: 'Suma puntos', pts: 2 }); }
+
+    // Bonus doble perfecto
+    let bonus = false;
+    if (diffClasif === 0 && diffCarrera === 0) { pts += 8; bonus = true; }
+
+    return { pts, detalle, bonus, diffClasif, diffCarrera };
+  }
+
+  async function init() {
+    // Cargar config
+    const configSnap = await getDoc(doc(db, 'config', 'reto'));
+    if (configSnap.exists()) {
+      estaCerrado = configSnap.data().cerrado === true;
+      const real = configSnap.data().resultado;
+      if (real) {
+        // Restaurar resultado real
+        if (real.pos_clasif) document.getElementById('real-clasif').value = real.pos_clasif;
+        if (real.pos_carrera) document.getElementById('real-carrera').value = real.pos_carrera;
+        const campos = ['real-q3', 'real-gana-clasif', 'real-termina', 'real-gana-carrera', 'real-suma-pts'];
+        const keys = ['q3', 'gana_clasif', 'termina', 'gana_carrera', 'suma_pts'];
+        const toggleGroups = document.querySelectorAll('.toggle-group');
+        campos.forEach((campo, i) => {
+          if (real[keys[i]] !== undefined) {
+            window.realesSeleccion[campo] = real[keys[i]];
+            // Los toggle groups del organizador empiezan en el índice 0
+            const idx = i; // corresponde al orden en el form
+            if (toggleGroups[idx]) {
+              const btns = toggleGroups[idx].querySelectorAll('.toggle-btn');
+              btns.forEach(b => b.classList.remove('active'));
+              btns[real[keys[i]] ? 0 : 1].classList.add('active');
+            }
+          }
+        });
+        // Mostrar resumen
+        document.getElementById('resultado-actual').style.display = 'grid';
+        document.getElementById('resultado-actual').innerHTML = `
+          <div class="res-box"><div class="res-label">Clasif real</div><div class="res-valor">P${real.pos_clasif}</div></div>
+          <div class="res-box"><div class="res-label">Carrera real</div><div class="res-valor">P${real.pos_carrera}</div></div>
+        `;
+      }
+    }
+
+    actualizarEstado();
+
+    // Cargar pronósticos
+    await cargarPronosticos();
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('main').style.display = 'block';
+
+    // Si hay resultado guardado, mostrar ranking
+    if (configSnap.exists() && configSnap.data().resultado) {
+      mostrarRanking(configSnap.data().resultado);
+    }
+  }
+
+  async function cargarPronosticos() {
+    const snap = await getDocs(collection(db, 'pronosticos'));
+    pronosticos = [];
+    snap.forEach(d => pronosticos.push(d.data()));
+
+    document.getElementById('count-badge').textContent = `(${pronosticos.length})`;
+
+    const lista = document.getElementById('pronosticos-list');
+    if (pronosticos.length === 0) {
+      lista.innerHTML = '<div class="empty">Nadie cargó pronósticos todavía.</div>';
+      return;
+    }
+
+    lista.innerHTML = pronosticos.map(p => `
+      <div class="pron-row">
+        <div class="pron-nombre">${p.nombre}</div>
+        <div style="text-align:center">
+          <div style="font-size:10px; color:var(--gris-texto); letter-spacing:1px">CLASIF · CARRERA</div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--crema)">P${p.pos_clasif} · P${p.pos_carrera}</div>
+        </div>
+        <div class="pron-yn">
+          <div class="yn-chip ${p.q3 ? 'yn-ok' : 'yn-no'}" title="Q3">${p.q3 ? '✅' : '❌'} Q3</div>
+          <div class="yn-chip ${p.termina ? 'yn-ok' : 'yn-no'}" title="Termina">${p.termina ? '✅' : '❌'} Fin</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function actualizarEstado() {
+    const box = document.getElementById('estado-box');
+    const btn = document.getElementById('btn-cerrar');
+    if (estaCerrado) {
+      box.className = 'estado-box estado-cerrado';
+      box.textContent = '🔒 Pronósticos CERRADOS';
+      btn.className = 'action-btn btn-abrir';
+      btn.textContent = '🔓 REABRIR PRONÓSTICOS';
+    } else {
+      box.className = 'estado-box estado-abierto';
+      box.textContent = '✅ Pronósticos ABIERTOS';
+      btn.className = 'action-btn btn-cerrar';
+      btn.textContent = '🔒 CERRAR PRONÓSTICOS';
+    }
+  }
+
+  window.toggleCerrado = async function() {
+    estaCerrado = !estaCerrado;
+    await setDoc(doc(db, 'config', 'reto'), { cerrado: estaCerrado }, { merge: true });
+    actualizarEstado();
+  };
+
+  window.calcularYGuardar = async function() {
+    const posClasif = parseInt(document.getElementById('real-clasif').value);
+    const posCarrera = parseInt(document.getElementById('real-carrera').value);
+    const s = window.realesSeleccion;
+
+    if (!posClasif || !posCarrera) { alert('Completá las posiciones reales'); return; }
+    if (s['real-q3'] === null) { alert('Completá si llegó al Q3'); return; }
+    if (s['real-gana-clasif'] === null) { alert('Completá si ganó al compañero en clasif'); return; }
+    if (s['real-termina'] === null) { alert('Completá si terminó la carrera'); return; }
+    if (s['real-gana-carrera'] === null) { alert('Completá si ganó al compañero en carrera'); return; }
+    if (s['real-suma-pts'] === null) { alert('Completá si sumó puntos'); return; }
+
+    const real = {
+      pos_clasif: posClasif,
+      pos_carrera: posCarrera,
+      q3: s['real-q3'],
+      gana_clasif: s['real-gana-clasif'],
+      termina: s['real-termina'],
+      gana_carrera: s['real-gana-carrera'],
+      suma_pts: s['real-suma-pts']
+    };
+
+    await setDoc(doc(db, 'config', 'reto'), { resultado: real, cerrado: true }, { merge: true });
+    estaCerrado = true;
+    actualizarEstado();
+
+    document.getElementById('resultado-actual').style.display = 'grid';
+    document.getElementById('resultado-actual').innerHTML = `
+      <div class="res-box"><div class="res-label">Clasif real</div><div class="res-valor">P${posClasif}</div></div>
+      <div class="res-box"><div class="res-label">Carrera real</div><div class="res-valor">P${posCarrera}</div></div>
+    `;
+
+    mostrarRanking(real);
+  };
+
+  function mostrarRanking(real) {
+    if (pronosticos.length === 0) return;
+
+    const resultados = pronosticos.map(p => {
+      const { pts, detalle, bonus, diffClasif, diffCarrera } = calcularPuntos(p, real);
+      return { ...p, pts, detalle, bonus, diffClasif, diffCarrera };
+    });
+
+    resultados.sort((a, b) => {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      // Desempate: menor diferencia en posición carrera
+      return a.diffCarrera - b.diffCarrera;
+    });
+
+    const lista = document.getElementById('ranking-list');
+    lista.innerHTML = resultados.map((r, i) => {
+      const pos = i + 1;
+      const claseRow = pos === 1 ? 'top1' : pos <= 3 ? 'top3' : '';
+      return `
+        <div class="rank-row ${claseRow}">
+          ${pos <= 3 ? `<div class="rank-bar" style="width:${100 - i*20}%"></div>` : ''}
+          <div class="rank-num">${pos}</div>
+          <div>
+            <div class="rank-name">${r.nombre}${r.bonus ? ' <span class="bonus-tag">⭐ DOBLE PERFECTO</span>' : ''}</div>
+            <div class="rank-detail">
+              Clasif P${r.pos_clasif} (${r.diffClasif === 0 ? '✓ exacto' : `±${r.diffClasif}`}) ·
+              Carrera P${r.pos_carrera} (${r.diffCarrera === 0 ? '✓ exacto' : `±${r.diffCarrera}`})
+            </div>
+          </div>
+          <div class="rank-pts-wrap">
+            <div class="rank-pts">${r.pts}</div>
+            <div class="rank-pts-label">puntos</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('ranking-section').style.display = 'block';
+  }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏎️ Reto Colapinto — Reglas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --negro: #0a0a0a;
+    --gris-oscuro: #111111;
+    --gris-medio: #1e1e1e;
+    --gris-claro: #2a2a2a;
+    --rojo-f1: #e8002d;
+    --rojo-suave: #c0001f;
+    --crema: #f5f0e8;
+    --gris-texto: #888;
+    --dorado: #d4af37;
+  }
+
+  body {
+    background: var(--negro);
+    color: var(--crema);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(160deg, #0a0a0a 0%, #1a0005 60%, #0a0a0a 100%);
+    padding: 52px 24px 40px;
+    text-align: center;
+    border-bottom: 3px solid var(--rojo-f1);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'F1';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 320px;
+    color: rgba(232,0,45,0.04);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    letter-spacing: -10px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--rojo-f1);
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 16vw, 110px);
+    line-height: 0.9;
+    color: var(--crema);
+    position: relative;
+  }
+  .hero-title span { color: var(--rojo-f1); }
+  .hero-sub {
+    font-size: 13px;
+    color: var(--gris-texto);
+    margin-top: 16px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .hero-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px;
+    color: rgba(232,0,45,0.12);
+    position: absolute;
+    bottom: -20px;
+    right: 20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* CONTENEDOR */
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+
+  /* SECCIÓN */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--rojo-f1);
+    margin: 36px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--rojo-f1), transparent);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--gris-medio);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--crema);
+  }
+  .card-body {
+    padding: 14px 16px;
+  }
+
+  /* PREGUNTAS / PUNTAJE */
+  .pregunta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pregunta-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--gris-claro);
+    border-radius: 4px;
+    border-left: 3px solid transparent;
+  }
+  .pregunta-item.clasif { border-left-color: var(--dorado); }
+  .pregunta-item.carrera { border-left-color: var(--rojo-f1); }
+  .pregunta-item.bonus { border-left-color: #6ecf96; }
+  .pregunta-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--gris-texto);
+    width: 24px;
+    text-align: center;
+  }
+  .pregunta-texto {
+    font-size: 13px;
+    color: var(--crema);
+    line-height: 1.4;
+  }
+  .pregunta-pts {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--crema);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .pregunta-pts-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gris-texto);
+    text-transform: uppercase;
+    text-align: right;
+    line-height: 1;
+  }
+  .pts-wrap { text-align: right; }
+  .pregunta-item.bonus .pregunta-pts { color: #6ecf96; }
+  .pregunta-item.clasif .pregunta-pts { color: var(--dorado); }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .badge-clasif { background: rgba(212,175,55,0.15); color: var(--dorado); }
+  .badge-carrera { background: rgba(232,0,45,0.15); color: var(--rojo-f1); }
+  .badge-bonus { background: rgba(110,207,150,0.15); color: #6ecf96; }
+
+  /* REGLA ITEM */
+  .regla-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 13px;
+    color: rgba(245,240,232,0.8);
+    line-height: 1.5;
+  }
+  .regla-item:last-child { border-bottom: none; }
+  .regla-dot {
+    color: var(--rojo-f1);
+    font-size: 18px;
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  /* DESTACADO */
+  .destacado {
+    background: linear-gradient(135deg, rgba(232,0,45,0.1), rgba(232,0,45,0.05));
+    border: 1px solid rgba(232,0,45,0.2);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .destacado-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--rojo-f1);
+    line-height: 1;
+  }
+  .destacado-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gris-texto);
+    margin-top: 4px;
+  }
+
+  .tres-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  /* EMPATE */
+  .empate-box {
+    background: var(--gris-claro);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: rgba(245,240,232,0.8);
+    line-height: 1.5;
+    border-left: 3px solid var(--dorado);
+  }
+  .empate-box strong { color: var(--dorado); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 24px 0 0;
+    font-size: 11px;
+    color: var(--gris-texto);
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">Mundialeta Familiar · F1 2026</div>
+  <div class="hero-title">Reto <span>Cola</span>pinto</div>
+  <div class="hero-sub">Reglamento Oficial</div>
+  <div class="hero-num">14</div>
+</div>
+
+<div class="container">
+
+  <!-- CONCEPTO -->
+  <div class="section-title">🏎️ De qué se trata</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>Cada participante hace sus pronósticos <strong>antes de que arranque la clasificación</strong> del fin de semana.</div>
+      </div>
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>Se pronostica por separado la <span class="badge badge-clasif">Clasificación</span> y la <span class="badge badge-carrera">Carrera</span>. Cada una suma puntos independientemente.</div>
+      </div>
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>Gana quien acumule <strong>más puntos</strong> sumando ambas instancias. En caso de empate, entra el desempate.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASIFICACIÓN -->
+  <div class="section-title">⏱️ Clasificación</div>
+  <div class="pregunta-list" style="margin-bottom:8px">
+    <div class="pregunta-item clasif">
+      <div class="pregunta-num">1</div>
+      <div>
+        <div class="pregunta-texto"><strong>Posición de Colapinto</strong> en clasificación</div>
+        <div style="font-size:11px; color:#888; margin-top:4px">Exacto 6pts · ±1 → 3pts · ±2 → 2pts · ±3 → 1pt</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">6</div>
+        <div class="pregunta-pts-label">máx</div>
+      </div>
+    </div>
+    <div class="pregunta-item clasif">
+      <div class="pregunta-num">2</div>
+      <div>
+        <div class="pregunta-texto"><strong>¿Llega al Q3?</strong> (Sí / No)</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">2</div>
+        <div class="pregunta-pts-label">puntos</div>
+      </div>
+    </div>
+    <div class="pregunta-item clasif">
+      <div class="pregunta-num">3</div>
+      <div>
+        <div class="pregunta-texto"><strong>¿Le gana al compañero</strong> en clasificación?</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">2</div>
+        <div class="pregunta-pts-label">puntos</div>
+      </div>
+    </div>
+  </div>
+  <div class="destacado">
+    <div class="destacado-num">9</div>
+    <div class="destacado-label">puntos máximos en clasificación</div>
+  </div>
+
+  <!-- CARRERA -->
+  <div class="section-title">🏁 Carrera</div>
+  <div class="pregunta-list" style="margin-bottom:8px">
+    <div class="pregunta-item carrera">
+      <div class="pregunta-num">4</div>
+      <div>
+        <div class="pregunta-texto"><strong>Posición de Colapinto</strong> en carrera</div>
+        <div style="font-size:11px; color:#888; margin-top:4px">Exacto 6pts · ±1 → 3pts · ±2 → 2pts · ±3 → 1pt</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">6</div>
+        <div class="pregunta-pts-label">máx</div>
+      </div>
+    </div>
+    <div class="pregunta-item carrera">
+      <div class="pregunta-num">5</div>
+      <div>
+        <div class="pregunta-texto"><strong>¿Termina la carrera?</strong> (no abandona)</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">2</div>
+        <div class="pregunta-pts-label">puntos</div>
+      </div>
+    </div>
+    <div class="pregunta-item carrera">
+      <div class="pregunta-num">6</div>
+      <div>
+        <div class="pregunta-texto"><strong>¿Le gana al compañero</strong> en carrera?</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">2</div>
+        <div class="pregunta-pts-label">puntos</div>
+      </div>
+    </div>
+    <div class="pregunta-item carrera">
+      <div class="pregunta-num">7</div>
+      <div>
+        <div class="pregunta-texto"><strong>¿Suma puntos</strong> para el campeonato? (top 10)</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">2</div>
+        <div class="pregunta-pts-label">puntos</div>
+      </div>
+    </div>
+  </div>
+  <div class="destacado">
+    <div class="destacado-num">11</div>
+    <div class="destacado-label">puntos máximos en carrera</div>
+  </div>
+
+  <!-- BONUS -->
+  <div class="section-title">⭐ Bonus</div>
+  <div class="pregunta-list" style="margin-bottom:8px">
+    <div class="pregunta-item bonus">
+      <div class="pregunta-num">★</div>
+      <div>
+        <div class="pregunta-texto"><strong>Doble perfecto</strong> — pegás posición exacta en clasificación Y en carrera</div>
+      </div>
+      <div class="pts-wrap">
+        <div class="pregunta-pts">+8</div>
+        <div class="pregunta-pts-label">bonus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOTAL -->
+  <div class="tres-cols">
+    <div class="destacado">
+      <div class="destacado-num">9</div>
+      <div class="destacado-label">Clasif.</div>
+    </div>
+    <div class="destacado">
+      <div class="destacado-num">11</div>
+      <div class="destacado-label">Carrera</div>
+    </div>
+    <div class="destacado" style="border-color: rgba(212,175,55,0.4); background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(212,175,55,0.05))">
+      <div class="destacado-num" style="color:var(--dorado)">30</div>
+      <div class="destacado-label">Máx. total</div>
+    </div>
+  </div>
+
+  <!-- DESEMPATE -->
+  <div class="section-title">🤝 Desempate</div>
+  <div class="empate-box">
+    Si dos o más personas terminan con el mismo puntaje, gana quien haya <strong>acertado la posición de carrera más cercana</strong> (menor diferencia absoluta). Si persiste el empate, se define con la <strong>ruleta de Eric</strong>. 🎡
+  </div>
+
+  <!-- REGLAS GENERALES -->
+  <div class="section-title">📋 Reglas generales</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>Los pronósticos se cierran <strong>cuando arranca la vuelta de clasificación Q1</strong>. Sin excepciones.</div>
+      </div>
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>Si Colapinto <strong>no larga</strong> la clasificación por cualquier motivo, ese reto se cancela y no hay ganador.</div>
+      </div>
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>Si Colapinto <strong>no larga</strong> la carrera (sanción, accidente en clasif., etc.), la pregunta "¿termina la carrera?" se anula y no suma ni resta.</div>
+      </div>
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>Las posiciones se toman del <strong>resultado oficial de la FIA</strong>, incluyendo penalizaciones post-carrera.</div>
+      </div>
+      <div class="regla-item">
+        <div class="regla-dot">▸</div>
+        <div>El organizador (Guille) <strong>no participa</strong> en el reto que él mismo cargue. O sí, ya vemos.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Mundialeta Familiar 2026 · Reto Colapinto · Reglamento v1
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏎️ Reto Colapinto — Mis Pronósticos</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --negro: #0a0a0a;
+    --gris-oscuro: #111111;
+    --gris-medio: #1e1e1e;
+    --gris-claro: #2a2a2a;
+    --rojo: #e8002d;
+    --crema: #f5f0e8;
+    --gris-texto: #888;
+    --dorado: #d4af37;
+    --verde: #6ecf96;
+  }
+  body { background: var(--negro); color: var(--crema); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+  .hero {
+    background: linear-gradient(160deg, #0a0a0a 0%, #1a0005 60%, #0a0a0a 100%);
+    padding: 40px 24px 32px;
+    text-align: center;
+    border-bottom: 3px solid var(--rojo);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'F1';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 320px;
+    color: rgba(232,0,45,0.04);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--rojo); margin-bottom: 10px; position: relative; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 15vw, 100px); line-height: 0.9; color: var(--crema); position: relative; }
+  .hero-title span { color: var(--rojo); }
+  .hero-sub { font-size: 12px; color: var(--gris-texto); margin-top: 14px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; position: relative; }
+
+  .container { max-width: 580px; margin: 0 auto; padding: 0 16px 60px; }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 3px; color: var(--rojo);
+    margin: 32px 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--rojo), transparent); }
+
+  .card { background: var(--gris-medio); border-radius: 6px; border: 1px solid rgba(255,255,255,0.07); margin-bottom: 10px; overflow: hidden; }
+  .card-body { padding: 16px; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gris-texto); margin-bottom: 8px; display: block; }
+  .field-label span { color: var(--crema); font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+
+  input[type="text"], input[type="number"] {
+    width: 100%; background: var(--gris-claro); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; padding: 12px 14px; color: var(--crema); font-size: 16px;
+    font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus { border-color: var(--rojo); }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle-btn {
+    padding: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);
+    background: var(--gris-claro); color: var(--gris-texto); font-size: 14px;
+    font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center;
+    font-family: 'Inter', sans-serif;
+  }
+  .toggle-btn:hover { border-color: rgba(232,0,45,0.4); color: var(--crema); }
+  .toggle-btn.active { background: rgba(232,0,45,0.15); border-color: var(--rojo); color: var(--crema); }
+
+  .pts-hint { font-size: 11px; color: var(--gris-texto); margin-top: 6px; }
+  .pts-hint span { color: var(--dorado); font-weight: 700; }
+
+  .submit-btn {
+    width: 100%; padding: 18px; background: var(--rojo); border: none; border-radius: 6px;
+    color: white; font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 3px;
+    cursor: pointer; margin-top: 24px; transition: background 0.2s;
+  }
+  .submit-btn:hover { background: #c0001f; }
+  .submit-btn:disabled { background: var(--gris-claro); color: var(--gris-texto); cursor: not-allowed; }
+
+  .cerrado-banner {
+    background: rgba(232,0,45,0.1); border: 1px solid rgba(232,0,45,0.3);
+    border-radius: 6px; padding: 20px; text-align: center; margin-top: 24px; display: none;
+  }
+  .cerrado-banner .icon { font-size: 36px; margin-bottom: 8px; }
+  .cerrado-banner .titulo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--rojo); letter-spacing: 2px; }
+  .cerrado-banner .sub { font-size: 13px; color: var(--gris-texto); margin-top: 4px; }
+
+  .success-banner {
+    background: rgba(110,207,150,0.1); border: 1px solid rgba(110,207,150,0.3);
+    border-radius: 6px; padding: 24px; text-align: center; margin-top: 24px; display: none;
+  }
+  .success-banner .icon { font-size: 48px; margin-bottom: 12px; }
+  .success-banner .titulo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--verde); letter-spacing: 2px; }
+  .success-banner .sub { font-size: 13px; color: var(--gris-texto); margin-top: 6px; line-height: 1.6; }
+
+  .ya-cargado {
+    background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 6px; padding: 16px; text-align: center; margin-top: 16px; display: none;
+  }
+  .ya-cargado p { font-size: 13px; color: var(--dorado); font-weight: 600; }
+
+  .bonus-info {
+    background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 6px; padding: 14px 16px; margin-top: 24px;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .bonus-icon { font-size: 28px; flex-shrink: 0; }
+  .bonus-texto { font-size: 12px; color: rgba(245,240,232,0.7); line-height: 1.5; }
+  .bonus-texto strong { color: var(--dorado); }
+
+  .loading { text-align: center; padding: 40px; color: var(--gris-texto); font-size: 13px; }
+
+  .footer { text-align: center; padding: 24px 0 0; font-size: 11px; color: var(--gris-texto); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">Mundialeta Familiar · F1 2026</div>
+  <div class="hero-title">Reto <span>Cola</span>pinto</div>
+  <div class="hero-sub">Cargá tus pronósticos</div>
+</div>
+
+<div class="container">
+  <div id="loading" class="loading">Cargando...</div>
+  <div id="cerrado-banner" class="cerrado-banner">
+    <div class="icon">🏁</div>
+    <div class="titulo">Pronósticos cerrados</div>
+    <div class="sub">Ya arrancó la clasificación. ¡Esperá los resultados!</div>
+  </div>
+  <div id="form-container" style="display:none">
+
+    <!-- NOMBRE -->
+    <div class="section-title">👤 Quién sos</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="field-group" style="margin-bottom:0">
+          <label class="field-label">Tu nombre</label>
+          <input type="text" id="nombre" placeholder="Escribí tu nombre..." maxlength="30">
+        </div>
+      </div>
+    </div>
+
+    <!-- CLASIFICACIÓN -->
+    <div class="section-title">⏱️ Clasificación</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="field-group">
+          <label class="field-label">Posición de Colapinto <span>¿En qué puesto va a quedar?</span></label>
+          <input type="number" id="pos-clasif" placeholder="Ej: 8" min="1" max="20">
+          <div class="pts-hint">Exacto <span>6pts</span> · ±1 <span>3pts</span> · ±2 <span>2pts</span> · ±3 <span>1pt</span></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Llega al Q3? <span>Top 10 en clasificación</span></label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggle('q3', true, this)">✅ Sí llega</button>
+            <button class="toggle-btn" onclick="toggle('q3', false, this)">❌ No llega</button>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:0">
+          <label class="field-label">¿Le gana al compañero en clasificación?</label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggle('gana-clasif', true, this)">✅ Sí le gana</button>
+            <button class="toggle-btn" onclick="toggle('gana-clasif', false, this)">❌ No le gana</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARRERA -->
+    <div class="section-title">🏁 Carrera</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="field-group">
+          <label class="field-label">Posición de Colapinto <span>¿En qué puesto va a terminar?</span></label>
+          <input type="number" id="pos-carrera" placeholder="Ej: 6" min="1" max="20">
+          <div class="pts-hint">Exacto <span>6pts</span> · ±1 <span>3pts</span> · ±2 <span>2pts</span> · ±3 <span>1pt</span></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Termina la carrera? <span>No abandona</span></label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggle('termina', true, this)">✅ Termina</button>
+            <button class="toggle-btn" onclick="toggle('termina', false, this)">❌ Abandona</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Le gana al compañero en carrera?</label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggle('gana-carrera', true, this)">✅ Sí le gana</button>
+            <button class="toggle-btn" onclick="toggle('gana-carrera', false, this)">❌ No le gana</button>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:0">
+          <label class="field-label">¿Suma puntos para el campeonato? <span>Termina en el top 10</span></label>
+          <div class="toggle-group">
+            <button class="toggle-btn" onclick="toggle('suma-pts', true, this)">✅ Suma puntos</button>
+            <button class="toggle-btn" onclick="toggle('suma-pts', false, this)">❌ No suma</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bonus-info">
+      <div class="bonus-icon">⭐</div>
+      <div class="bonus-texto">Si acertás la posición exacta <strong>tanto en clasificación como en carrera</strong>, ganás un bonus de <strong>+8 puntos</strong> extra. El doble perfecto.</div>
+    </div>
+
+    <div id="ya-cargado" class="ya-cargado">
+      <p>⚠️ Ya cargaste tus pronósticos para este reto. Podés modificarlos hasta que cierre.</p>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="guardar()">CARGAR PRONÓSTICO</button>
+
+    <div id="success-banner" class="success-banner">
+      <div class="icon">🏎️</div>
+      <div class="titulo">¡Pronóstico cargado!</div>
+      <div class="sub" id="success-sub">Tus pronósticos quedaron guardados.<br>¡Que ruede Colapinto!</div>
+    </div>
+  </div>
+
+  <div class="footer">Mundialeta Familiar 2026 · Reto Colapinto</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBmh33yZbqoU_0oFO0dZ2ix55iOR3Zr-SQ",
+    authDomain: "reto-colapinto.firebaseapp.com",
+    projectId: "reto-colapinto",
+    storageBucket: "reto-colapinto.firebasestorage.app",
+    messagingSenderId: "990031033376",
+    appId: "1:990031033376:web:3d7bb6ecc9660cfcbd3845"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Estado del formulario
+  window.selecciones = {
+    'q3': null,
+    'gana-clasif': null,
+    'termina': null,
+    'gana-carrera': null,
+    'suma-pts': null
+  };
+
+  window.toggle = function(campo, valor, btn) {
+    window.selecciones[campo] = valor;
+    const grupo = btn.parentElement;
+    grupo.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  // Verificar si el reto está abierto
+  async function init() {
+    try {
+      const configDoc = await getDoc(doc(db, 'config', 'reto'));
+      const cerrado = configDoc.exists() && configDoc.data().cerrado === true;
+
+      document.getElementById('loading').style.display = 'none';
+
+      if (cerrado) {
+        document.getElementById('cerrado-banner').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('form-container').style.display = 'block';
+
+      // Ver si ya cargó antes (por localStorage)
+      const nombreGuardado = localStorage.getItem('colapinto_nombre');
+      if (nombreGuardado) {
+        document.getElementById('nombre').value = nombreGuardado;
+        await cargarPrevio(nombreGuardado);
+      }
+    } catch(e) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('form-container').style.display = 'block';
+    }
+  }
+
+  async function cargarPrevio(nombre) {
+    try {
+      const id = nombre.toLowerCase().trim().replace(/\s+/g, '_');
+      const snap = await getDoc(doc(db, 'pronosticos', id));
+      if (snap.exists()) {
+        const d = snap.data();
+        document.getElementById('ya-cargado').style.display = 'block';
+        // Restaurar valores
+        if (d.pos_clasif) document.getElementById('pos-clasif').value = d.pos_clasif;
+        if (d.pos_carrera) document.getElementById('pos-carrera').value = d.pos_carrera;
+        // Restaurar toggles
+        const campos = ['q3', 'gana-clasif', 'termina', 'gana-carrera', 'suma-pts'];
+        const keys = ['q3', 'gana_clasif', 'termina', 'gana_carrera', 'suma_pts'];
+        campos.forEach((campo, i) => {
+          if (d[keys[i]] !== undefined) {
+            window.selecciones[campo] = d[keys[i]];
+            const grupo = document.querySelectorAll('.toggle-group')[campos.indexOf(campo)];
+            if (grupo) {
+              const btns = grupo.querySelectorAll('.toggle-btn');
+              btns.forEach(b => b.classList.remove('active'));
+              btns[d[keys[i]] ? 0 : 1].classList.add('active');
+            }
+          }
+        });
+      }
+    } catch(e) {}
+  }
+
+  document.getElementById('nombre').addEventListener('blur', async function() {
+    const nombre = this.value.trim();
+    if (nombre) await cargarPrevio(nombre);
+  });
+
+  window.guardar = async function() {
+    const nombre = document.getElementById('nombre').value.trim();
+    const posClasif = parseInt(document.getElementById('pos-clasif').value);
+    const posCarrera = parseInt(document.getElementById('pos-carrera').value);
+    const s = window.selecciones;
+
+    // Validaciones
+    if (!nombre) { alert('Poné tu nombre!'); return; }
+    if (!posClasif || posClasif < 1 || posClasif > 20) { alert('Poné una posición válida en clasificación (1-20)'); return; }
+    if (!posCarrera || posCarrera < 1 || posCarrera > 20) { alert('Poné una posición válida en carrera (1-20)'); return; }
+    if (s['q3'] === null) { alert('Respondé si llega al Q3'); return; }
+    if (s['gana-clasif'] === null) { alert('Respondé si le gana al compañero en clasificación'); return; }
+    if (s['termina'] === null) { alert('Respondé si termina la carrera'); return; }
+    if (s['gana-carrera'] === null) { alert('Respondé si le gana al compañero en carrera'); return; }
+    if (s['suma-pts'] === null) { alert('Respondé si suma puntos'); return; }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'GUARDANDO...';
+
+    try {
+      const id = nombre.toLowerCase().trim().replace(/\s+/g, '_');
+      await setDoc(doc(db, 'pronosticos', id), {
+        nombre: nombre,
+        pos_clasif: posClasif,
+        pos_carrera: posCarrera,
+        q3: s['q3'],
+        gana_clasif: s['gana-clasif'],
+        termina: s['termina'],
+        gana_carrera: s['gana-carrera'],
+        suma_pts: s['suma-pts'],
+        timestamp: new Date().toISOString()
+      });
+
+      localStorage.setItem('colapinto_nombre', nombre);
+
+      document.getElementById('success-banner').style.display = 'block';
+      document.getElementById('success-sub').innerHTML =
+        `<strong style="color:var(--crema)">${nombre}</strong>, tus pronósticos quedaron guardados.<br>Clasif: P${posClasif} · Carrera: P${posCarrera}<br><br>¡Que ruede Colapinto! 🏎️`;
+      btn.textContent = '✓ GUARDADO';
+      document.getElementById('ya-cargado').style.display = 'block';
+    } catch(e) {
+      alert('Error al guardar. Intentá de nuevo.');
+      btn.disabled = false;
+      btn.textContent = 'CARGAR PRONÓSTICO';
+    }
+  };
+
+  init();
+</script>
+</body>
+</html>
