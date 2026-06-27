@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reto Colapinto — GP Austria 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --negro: #0a0a0a;
+  --gris-oscuro: #111;
+  --gris-medio: #1a1a1a;
+  --gris-claro: #252525;
+  --rojo: #e8002d;
+  --crema: #f5f0e8;
+  --gris-texto: #666;
+  --dorado: #d4af37;
+  --verde: #6ecf96;
+  --amarillo: #f0c040;
+}
+body { background: var(--negro); color: var(--crema); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+/* HERO */
+.hero {
+  position: relative; overflow: hidden;
+  padding: 48px 24px 36px;
+  background: linear-gradient(160deg, #0a0a0a 0%, #1a0005 50%, #0a0a0a 100%);
+  border-bottom: 3px solid var(--rojo);
+  text-align: center;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif; font-size: 280px;
+  color: rgba(232,0,45,0.04); pointer-events: none; user-select: none;
+  letter-spacing: -10px;
+}
+.hero-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; color: var(--rojo); margin-bottom: 10px; position: relative; }
+.hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px, 16vw, 110px); line-height: 0.88; position: relative; }
+.hero-title span { color: var(--rojo); }
+.hero-meta { margin-top: 16px; position: relative; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.hero-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 2px;
+}
+.badge-gp { background: rgba(232,0,45,0.15); border: 1px solid rgba(232,0,45,0.4); color: var(--rojo); }
+.badge-estado { background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.35); color: var(--dorado); }
+
+/* RESULTADO REAL */
+.resultado-real {
+  max-width: 680px; margin: 32px auto 0; padding: 0 16px;
+}
+.resultado-card {
+  background: linear-gradient(135deg, rgba(232,0,45,0.08) 0%, rgba(232,0,45,0.03) 100%);
+  border: 1px solid rgba(232,0,45,0.25);
+  border-radius: 8px; padding: 20px 24px;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+}
+.resultado-numero {
+  font-family: 'Bebas Neue', sans-serif; font-size: 72px; line-height: 1;
+  color: var(--rojo); flex-shrink: 0;
+}
+.resultado-detalle { flex: 1; min-width: 160px; }
+.resultado-label { font-size: 10px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--gris-texto); margin-bottom: 6px; }
+.resultado-nombre { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--crema); }
+.resultado-chips { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.chip {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 2px;
+}
+.chip-no { background: rgba(232,0,45,0.15); border: 1px solid rgba(232,0,45,0.35); color: #ff6b6b; }
+.chip-pendiente { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3); color: var(--dorado); }
+
+/* TABLA */
+.container { max-width: 680px; margin: 0 auto; padding: 0 16px 60px; }
+
+.section-header {
+  display: flex; align-items: center; gap: 12px;
+  margin: 32px 0 16px;
+}
+.section-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--rojo);
+  white-space: nowrap;
+}
+.section-line { flex: 1; height: 1px; background: linear-gradient(to right, rgba(232,0,45,0.4), transparent); }
+.section-count { font-size: 11px; color: var(--gris-texto); font-weight: 700; letter-spacing: 1px; }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; }
+.tab-btn {
+  flex: 1; padding: 10px; border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--gris-medio); color: var(--gris-texto);
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 2px;
+  cursor: pointer; transition: all 0.2s;
+}
+.tab-btn.active { background: rgba(232,0,45,0.12); border-color: rgba(232,0,45,0.4); color: var(--crema); }
+.tab-btn:hover:not(.active) { border-color: rgba(255,255,255,0.15); color: var(--crema); }
+
+/* FILA */
+.tabla { display: flex; flex-direction: column; gap: 6px; }
+
+.fila {
+  background: var(--gris-medio);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 6px; padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 32px 1fr auto auto;
+  align-items: center; gap: 12px;
+  transition: border-color 0.15s;
+  animation: fadeIn 0.3s ease both;
+}
+.fila:hover { border-color: rgba(232,0,45,0.2); }
+
+.fila.podio-1 { border-color: rgba(212,175,55,0.35); background: linear-gradient(90deg, rgba(212,175,55,0.08) 0%, var(--gris-medio) 100%); }
+.fila.podio-2 { border-color: rgba(180,180,190,0.3); }
+.fila.podio-3 { border-color: rgba(180,120,60,0.3); }
+.fila.bonus { border-color: rgba(110,207,150,0.4) !important; background: linear-gradient(90deg, rgba(110,207,150,0.07) 0%, var(--gris-medio) 100%) !important; }
+
+.rank {
+  font-family: 'Bebas Neue', sans-serif; font-size: 20px;
+  text-align: center; color: var(--gris-texto);
+}
+.rank.oro { color: var(--dorado); }
+.rank.plata { color: #c0c0c8; }
+.rank.bronce { color: #c87840; }
+
+.nombre-col { min-width: 0; }
+.nombre { font-weight: 700; font-size: 14px; color: var(--crema); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub-chips { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+.mini-chip {
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 2px;
+}
+.mc-ok { background: rgba(110,207,150,0.12); color: var(--verde); border: 1px solid rgba(110,207,150,0.25); }
+.mc-no { background: rgba(232,0,45,0.1); color: #ff7070; border: 1px solid rgba(232,0,45,0.2); }
+.mc-pend { background: rgba(212,175,55,0.08); color: var(--dorado); border: 1px solid rgba(212,175,55,0.2); }
+.mc-bonus { background: rgba(110,207,150,0.15); color: var(--verde); border: 1px solid rgba(110,207,150,0.35); }
+
+.pos-col { text-align: center; }
+.pos-pron {
+  font-family: 'Bebas Neue', sans-serif; font-size: 22px; line-height: 1;
+  color: var(--crema);
+}
+.pos-diff {
+  font-size: 10px; font-weight: 700; margin-top: 2px;
+  text-align: center;
+}
+.diff-exacto { color: var(--verde); }
+.diff-cerca { color: var(--amarillo); }
+.diff-lejos { color: var(--gris-texto); }
+
+.pts-col { text-align: right; min-width: 48px; }
+.pts-num {
+  font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1;
+}
+.pts-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gris-texto); }
+.pts-pend { color: var(--dorado); }
+.pts-ok { color: var(--crema); }
+
+/* LEYENDA */
+.leyenda {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 16px; padding: 12px 16px;
+  background: var(--gris-medio); border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.ley-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--gris-texto); }
+.ley-dot { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
+
+/* RESUMEN */
+.resumen-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-top: 24px;
+}
+.resumen-card {
+  background: var(--gris-medio); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 6px; padding: 14px; text-align: center;
+}
+.resumen-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--crema); line-height: 1; }
+.resumen-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gris-texto); margin-top: 4px; }
+
+.footer { text-align: center; padding: 32px 0 16px; font-size: 10px; color: var(--gris-texto); letter-spacing: 2px; text-transform: uppercase; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.carrera-banner {
+  background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.25);
+  border-radius: 6px; padding: 16px 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 16px;
+}
+.carrera-banner-icon { font-size: 28px; flex-shrink: 0; }
+.carrera-banner-text { font-size: 12px; color: rgba(245,240,232,0.7); line-height: 1.5; }
+.carrera-banner-text strong { color: var(--dorado); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-bg">F1</div>
+  <div class="hero-eyebrow">Mundialeta Familiar · GP Austria 2026</div>
+  <div class="hero-title">Reto <span>Cola</span>pinto</div>
+  <div class="hero-meta">
+    <span class="hero-badge badge-gp">🏎️ Red Bull Ring</span>
+    <span class="hero-badge badge-estado" id="estado-badge">⏳ Carrera pendiente</span>
+  </div>
+</div>
+
+<div class="resultado-real">
+  <div class="resultado-card">
+    <div class="resultado-numero">P16</div>
+    <div class="resultado-detalle">
+      <div class="resultado-label">Resultado real · Clasificación</div>
+      <div class="resultado-nombre">Franco Colapinto</div>
+      <div class="resultado-chips">
+        <span class="chip chip-no">❌ No llegó al Q3</span>
+        <span class="chip chip-no">❌ No le ganó al compañero</span>
+        <span class="chip chip-pendiente">🏁 Carrera mañana</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="section-header">
+    <span class="section-title">📊 Pronósticos</span>
+    <div class="section-line"></div>
+    <span class="section-count" id="count-label">14 participantes</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setTab('clasif')">⏱️ Clasificación</button>
+    <button class="tab-btn" onclick="setTab('carrera')">🏁 Carrera</button>
+    <button class="tab-btn" onclick="setTab('total')">🏆 Total</button>
+  </div>
+
+  <div class="carrera-banner" id="carrera-banner">
+    <div class="carrera-banner-icon">🏁</div>
+    <div class="carrera-banner-text">
+      <strong>La carrera es mañana.</strong> Los puntos de carrera y el total final se actualizarán una vez que termine. Por ahora se muestran los pronósticos de cada uno.
+    </div>
+  </div>
+
+  <div class="leyenda">
+    <div class="ley-item"><div class="ley-dot" style="background:var(--verde)"></div> Exacto (+6pts)</div>
+    <div class="ley-item"><div class="ley-dot" style="background:var(--amarillo)"></div> ±1 a ±3</div>
+    <div class="ley-item"><div class="ley-dot" style="background:var(--gris-texto)"></div> Fuera de rango</div>
+    <div class="ley-item"><div class="ley-dot" style="background:var(--verde); border: 1px solid var(--verde)"></div> ⭐ Doble perfecto (+8)</div>
+  </div>
+
+  <div class="tabla" id="tabla"></div>
+
+  <div id="resumen-container"></div>
+
+  <div class="footer">Mundialeta Familiar 2026 · Reto Colapinto</div>
+</div>
+
+<script>
+const REAL = {
+  pos_clasif: 16,
+  q3: false,
+  gana_clasif: false,
+  // carrera: pendiente
+  pos_carrera: null,
+  termina: null,
+  gana_carrera: null,
+  suma_pts: null
+};
+
+const DATOS = [
+  { nombre: "Ale", pos_clasif: 10, pos_carrera: 12, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: false },
+  { nombre: "Blanca", pos_clasif: 11, pos_carrera: 6, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Claudia", pos_clasif: 5, pos_carrera: 5, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Cristian", pos_clasif: 10, pos_carrera: 9, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Diego", pos_clasif: 13, pos_carrera: 10, q3: false, gana_clasif: false, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Elchoto", pos_clasif: 9, pos_carrera: 9, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Florencia", pos_clasif: 12, pos_carrera: 9, q3: false, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Guille", pos_clasif: 13, pos_carrera: 10, q3: false, gana_clasif: false, termina: true, gana_carrera: false, suma_pts: true },
+  { nombre: "Joaco", pos_clasif: 12, pos_carrera: 10, q3: false, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Jorge Martín", pos_clasif: 7, pos_carrera: 6, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Liliana", pos_clasif: 10, pos_carrera: 7, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Mariel Alejandra", pos_clasif: 10, pos_carrera: 8, q3: true, gana_clasif: false, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Nico", pos_clasif: 9, pos_carrera: 3, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: true },
+  { nombre: "Verónica", pos_clasif: 9, pos_carrera: 11, q3: true, gana_clasif: true, termina: true, gana_carrera: true, suma_pts: false },
+];
+
+function ptsPos(pron, real) {
+  if (real === null) return null;
+  const d = Math.abs(pron - real);
+  if (d === 0) return 6;
+  if (d === 1) return 3;
+  if (d === 2) return 2;
+  if (d === 3) return 1;
+  return 0;
+}
+
+function calcular(p) {
+  const pcl = ptsPos(p.pos_clasif, REAL.pos_clasif);
+  const pcar = ptsPos(p.pos_carrera, REAL.pos_carrera);
+  const pq3 = REAL.q3 !== null && p.q3 === REAL.q3 ? 2 : (REAL.q3 !== null ? 0 : null);
+  const pgcl = REAL.gana_clasif !== null && p.gana_clasif === REAL.gana_clasif ? 2 : (REAL.gana_clasif !== null ? 0 : null);
+  const pterm = REAL.termina !== null && p.termina === REAL.termina ? 2 : (REAL.termina !== null ? 0 : null);
+  const pgcar = REAL.gana_carrera !== null && p.gana_carrera === REAL.gana_carrera ? 2 : (REAL.gana_carrera !== null ? 0 : null);
+  const pspts = REAL.suma_pts !== null && p.suma_pts === REAL.suma_pts ? 2 : (REAL.suma_pts !== null ? 0 : null);
+  const bonus = (pcl === 6 && pcar === 6) ? 8 : 0;
+
+  const ptsClasifTotal = (pcl || 0) + (pq3 || 0) + (pgcl || 0);
+  const ptsCarreraTotal = (pcar || 0) + (pterm || 0) + (pgcar || 0) + (pspts || 0);
+  const total = ptsClasifTotal + ptsCarreraTotal + bonus;
+
+  return { pcl, pcar, pq3, pgcl, pterm, pgcar, pspts, bonus, ptsClasifTotal, ptsCarreraTotal, total };
+}
+
+let tabActual = 'clasif';
+
+function setTab(tab) {
+  tabActual = tab;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['clasif','carrera','total'][i] === tab);
+  });
+  const banner = document.getElementById('carrera-banner');
+  banner.style.display = (tab === 'carrera' || tab === 'total') ? 'flex' : 'none';
+  renderTabla();
+}
+
+function diffClass(pts) {
+  if (pts === 6) return 'diff-exacto';
+  if (pts >= 1) return 'diff-cerca';
+  return 'diff-lejos';
+}
+
+function diffText(pron, real) {
+  if (real === null) return '?';
+  const d = pron - real;
+  if (d === 0) return 'EXACTO';
+  return (d > 0 ? '+' : '') + d;
+}
+
+function renderTabla() {
+  const tab = document.getElementById('tabla');
+  const resumen = document.getElementById('resumen-container');
+
+  // Calcular y ordenar
+  let filas = DATOS.map(p => ({ ...p, calc: calcular(p) }));
+
+  if (tabActual === 'clasif') {
+    filas.sort((a, b) => b.calc.ptsClasifTotal - a.calc.ptsClasifTotal);
+  } else if (tabActual === 'carrera') {
+    filas.sort((a, b) => (b.pos_carrera === null ? 0 : 1) - (a.pos_carrera === null ? 0 : 1) || a.pos_carrera - b.pos_carrera);
+  } else {
+    filas.sort((a, b) => b.calc.total - a.calc.total);
+  }
+
+  tab.innerHTML = filas.map((p, i) => {
+    const c = p.calc;
+    const rank = i + 1;
+    const rankClass = rank === 1 ? 'oro' : rank === 2 ? 'plata' : rank === 3 ? 'bronce' : '';
+    const filaClass = rank === 1 ? 'podio-1' : rank === 2 ? 'podio-2' : rank === 3 ? 'podio-3' : '';
+    const bonusClass = c.bonus > 0 ? 'bonus' : '';
+
+    let posCol = '', ptsCol = '', chips = '';
+
+    if (tabActual === 'clasif') {
+      const dc = diffClass(c.pcl);
+      posCol = `<div class="pos-col">
+        <div class="pos-pron">P${p.pos_clasif}</div>
+        <div class="pos-diff ${dc}">${diffText(p.pos_clasif, REAL.pos_clasif)}</div>
+      </div>`;
+
+      const q3ok = c.pq3 === 2, gclok = c.pgcl === 2;
+      chips = `
+        <span class="mini-chip ${c.pcl >= 1 ? 'mc-ok' : 'mc-no'}">${c.pcl}pts clasif</span>
+        <span class="mini-chip ${q3ok ? 'mc-ok' : 'mc-no'}">${q3ok ? '✓' : '✗'} Q3</span>
+        <span class="mini-chip ${gclok ? 'mc-ok' : 'mc-no'}">${gclok ? '✓' : '✗'} Compañero</span>
+      `;
+      ptsCol = `<div class="pts-col">
+        <div class="pts-num pts-ok">${c.ptsClasifTotal}</div>
+        <div class="pts-label">pts clasif</div>
+      </div>`;
+
+    } else if (tabActual === 'carrera') {
+      posCol = `<div class="pos-col">
+        <div class="pos-pron" style="color:var(--dorado)">P${p.pos_carrera}</div>
+        <div class="pos-diff mc-pend" style="font-size:9px;color:var(--dorado)">PENDIENTE</div>
+      </div>`;
+      chips = `
+        <span class="mini-chip mc-pend">termina: ${p.termina ? 'sí' : 'no'}</span>
+        <span class="mini-chip mc-pend">compañero: ${p.gana_carrera ? 'sí' : 'no'}</span>
+        <span class="mini-chip mc-pend">suma pts: ${p.suma_pts ? 'sí' : 'no'}</span>
+      `;
+      ptsCol = `<div class="pts-col">
+        <div class="pts-num pts-pend">?</div>
+        <div class="pts-label">pts carrera</div>
+      </div>`;
+
+    } else {
+      // total
+      posCol = `<div class="pos-col">
+        <div style="font-size:11px;color:var(--gris-texto);font-weight:700;text-align:center">P${p.pos_clasif}<br><span style="color:var(--dorado)">P${p.pos_carrera}</span></div>
+      </div>`;
+      chips = `
+        <span class="mini-chip ${c.pcl >= 1 ? 'mc-ok' : 'mc-no'}">${c.ptsClasifTotal}pts clasif</span>
+        <span class="mini-chip mc-pend">carrera pend.</span>
+        ${c.bonus > 0 ? '<span class="mini-chip mc-bonus">⭐ DOBLE PERFECTO</span>' : ''}
+      `;
+      ptsCol = `<div class="pts-col">
+        <div class="pts-num pts-pend">${c.ptsClasifTotal}+?</div>
+        <div class="pts-label">total</div>
+      </div>`;
+    }
+
+    return `<div class="fila ${filaClass} ${bonusClass}" style="animation-delay:${i*0.04}s">
+      <div class="rank ${rankClass}">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</div>
+      <div class="nombre-col">
+        <div class="nombre">${p.nombre}</div>
+        <div class="sub-chips">${chips}</div>
+      </div>
+      ${posCol}
+      ${ptsCol}
+    </div>`;
+  }).join('');
+
+  // Resumen solo en tab clasif
+  if (tabActual === 'clasif') {
+    const exactos = filas.filter(p => p.calc.pcl === 6).length;
+    const conPts = filas.filter(p => p.calc.ptsClasifTotal > 0).length;
+    const maxPts = Math.max(...filas.map(p => p.calc.ptsClasifTotal));
+    resumen.innerHTML = `<div class="resumen-grid">
+      <div class="resumen-card">
+        <div class="resumen-num" style="color:var(--rojo)">${exactos}</div>
+        <div class="resumen-label">Exactos</div>
+      </div>
+      <div class="resumen-card">
+        <div class="resumen-num" style="color:var(--verde)">${conPts}</div>
+        <div class="resumen-label">Con puntos</div>
+      </div>
+      <div class="resumen-card">
+        <div class="resumen-num" style="color:var(--dorado)">${maxPts}</div>
+        <div class="resumen-label">Pts máx</div>
+      </div>
+    </div>`;
+  } else {
+    resumen.innerHTML = '';
+  }
+}
+
+// Init
+renderTabla();
+document.getElementById('carrera-banner').style.display = 'none';
+</script>
+</body>
+</html>
